@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Leites – Sparring Timer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@300;400;500;600;700&display=swap');
+  </style>
+  <style>
+    :root {
+      --blue:   #2d6cae;
+      --yellow: #fecd00;
+      --black:  #000000;
+      --white:  #ffffff;
+      --gray1:  #111111;
+      --gray2:  #1e1e1e;
+      --gray3:  #2e2e2e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Oswald', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0 12px;
+      width: 100%;
+      background: var(--gray1);
+      border-bottom: 3px solid var(--blue);
+      margin-bottom: 24px;
+    }
+
+    .header img {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+    }
+
+    .header h1 {
+      font-family: "Black Ops One", system-ui;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 2rem;
+      letter-spacing: 0.12em;
+      color: var(--yellow);
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; width: 100%; max-width: 680px; padding: 0 28px 48px; }
+    .screen.active { display: block; }
+
+    /* ── SETUP ── */
+    .card {
+      background: var(--gray2);
+      border: 1px solid var(--gray3);
+      border-radius: 12px;
+      padding: 26px 28px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--gray3);
+      font-weight: 600;
+    }
+
+    /* Rounds stepper */
+    .rounds-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .rounds-row label {
+      font-size: 1.15rem;
+      color: #bbb;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: auto;
+    }
+
+    .stepper-btn {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 2px solid var(--blue);
+      background: transparent;
+      color: var(--white);
+      font-size: 1.5rem;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 400;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      line-height: 1;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+      user-select: none;
+    }
+
+    .stepper-btn:hover {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .stepper-btn:active {
+      background: #3a7cc0;
+      border-color: #3a7cc0;
+      transform: scale(0.92);
+    }
+
+    .stepper .val {
+      min-width: 48px;
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--white);
+      font-family: 'Oswald', sans-serif;
+    }
+
+    /* Time inputs */
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-field input[type=number] {
+      width: 84px;
+      background: var(--gray1);
+      border: 2px solid var(--blue);
+      border-radius: 8px;
+      color: var(--white);
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 4px;
+      outline: none;
+      -moz-appearance: textfield;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .time-field input[type=number]::-webkit-outer-spin-button,
+    .time-field input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .time-field input[type=number]:focus { border-color: var(--yellow); }
+
+    .time-field .unit {
+      font-size: 0.95rem;
+      color: #888;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .time-sep {
+      font-size: 1.6rem;
+      color: var(--gray3);
+      font-weight: 900;
+      padding: 0 4px;
+    }
+
+    /* Start button */
+    .btn-start {
+      width: 100%;
+      padding: 20px;
+      background: var(--blue);
+      color: var(--white);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    .btn-start:hover { background: #3a7cc0; }
+    .btn-start:active { transform: scale(0.98); }
+
+    /* ── TIMER ── */
+    .phase-badge {
+      text-align: center;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 6px;
+      transition: color 0.3s;
+    }
+
+    .round-info {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 20px;
+      min-height: 1.6em;
+    }
+
+    /* SVG ring timer */
+    .ring-wrap {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg    { fill: none; stroke: var(--gray3); stroke-width: 8; }
+    .ring-track { fill: none; stroke: var(--blue); stroke-width: 8; stroke-linecap: round;
+                  transition: stroke 0.3s; }
+
+    .ring-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .time-big {
+      font-size: 3.8rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      transition: color 0.3s;
+    }
+
+    .time-sub {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    /* Linear progress */
+    .prog-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--gray3);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 3px;
+      transition: background 0.3s;
+    }
+
+    /* Round dots */
+    .dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      min-height: 18px;
+    }
+
+    .dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--gray3);
+      background: var(--gray3);
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .dot.done    { background: var(--blue);   border-color: var(--blue); }
+    .dot.active  { background: var(--yellow); border-color: var(--yellow); }
+    .dot.pending { background: var(--gray3);  border-color: var(--gray3); }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 2px solid;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: default; }
+
+    .btn-pause {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .btn-pause:hover:not(:disabled) { background: #3a7cc0; border-color: #3a7cc0; }
+
+    .btn-pause.paused {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--black);
+    }
+
+    .btn-pause.paused:hover { background: #ffd633; border-color: #ffd633; }
+
+    .btn-reset {
+      background: transparent;
+      border-color: var(--gray3);
+      color: #888;
+      max-width: 130px;
+    }
+
+    .btn-reset:hover { border-color: #666; color: var(--white); }
+
+    /* ── STATE THEMES ── */
+    body.s-round  .phase-badge { color: var(--blue); }
+    body.s-round  .ring-track  { stroke: var(--blue); }
+    body.s-round  .prog-fill   { background: var(--blue); }
+    body.s-round  .time-big    { color: var(--white); }
+
+    body.s-rest   .phase-badge { color: var(--yellow); }
+    body.s-rest   .ring-track  { stroke: var(--yellow); }
+    body.s-rest   .prog-fill   { background: var(--yellow); }
+    body.s-rest   .time-big    { color: var(--yellow); }
+
+    body.s-countdown .phase-badge { color: #aaa; }
+    body.s-countdown .ring-track  { stroke: #666; }
+    body.s-countdown .prog-fill   { background: #666; }
+    body.s-countdown .time-big    { color: var(--white); }
+
+    body.s-warning .ring-track { stroke: #e74c3c !important; }
+    body.s-warning .prog-fill  { background: #e74c3c !important; }
+
+    body.s-done .phase-badge { color: var(--yellow); }
+    body.s-done .time-big    { color: var(--yellow); }
+
+    /* Pulse animation when paused */
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    body.paused .ring-track { animation: pulse-ring 1.2s ease-in-out infinite; }
+    body.paused .time-big   { animation: pulse-ring 1.2s ease-in-out infinite; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 380px) {
+      .ring-wrap { width: 210px; height: 210px; }
+      .time-big  { font-size: 3rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img src="og-image.png" alt="Team Leites Logo" />
+  <h1>Sparring Timer</h1>
+</div>
+
+<!-- ══ SETUP SCREEN ══ -->
+<div class="screen active" id="screen-setup">
+
+  <div class="card">
+    <div class="card-title">Number of Rounds</div>
+    <div class="rounds-row">
+      <label>Rounds</label>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="adj('rounds',-1)">−</button>
+        <span class="val" id="val-rounds">5</span>
+        <button class="stepper-btn" onclick="adj('rounds',+1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Round Duration</div>
+    <div class="time-row">
+      <div class="time-field">
+        <input type="number" id="round-min" value="5" min="0" max="99" />
+        <span class="unit">min</span>
+      </div>
+      <span class="time-sep">:</span>
+      <div class="time-field">
+        <input type="number" id="round-sec" value="0" min="0" max="59" />
+        <span class="unit">sec</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Rest Between Rounds</div>
+    <div class="time-row">
+      <div class="time-field">
+        <input type="number" id="rest-min" value="1" min="0" max="99" />
+        <span class="unit">min</span>
+      </div>
+      <span class="time-sep">:</span>
+      <div class="time-field">
+        <input type="number" id="rest-sec" value="0" min="0" max="59" />
+        <span class="unit">sec</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startSession()">▶ &nbsp; Start</button>
+
+</div>
+
+<!-- ══ TIMER SCREEN ══ -->
+<div class="screen" id="screen-timer">
+
+  <div class="phase-badge" id="phase-badge">STARTING</div>
+  <div class="round-info"  id="round-info">GET READY</div>
+
+  <div class="ring-wrap">
+    <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+      <circle class="ring-bg"    cx="55" cy="55" r="48" />
+      <circle class="ring-track" cx="55" cy="55" r="48"
+              id="ring-track"
+              stroke-dasharray="301.59"
+              stroke-dashoffset="0" />
+    </svg>
+    <div class="ring-inner">
+      <div class="time-big" id="time-big">0:10</div>
+      <div class="time-sub" id="time-sub">get ready</div>
+    </div>
+  </div>
+
+  <div class="prog-bar">
+    <div class="prog-fill" id="prog-fill" style="width:100%"></div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="controls">
+    <button class="btn btn-pause" id="btn-pause" onclick="togglePause()">Pause</button>
+    <button class="btn btn-reset"                onclick="resetSession()">Reset</button>
+  </div>
+
+</div>
+
+<!-- ══ AUDIO ELEMENTS ══ -->
+<!--
+  Drop your mp3 files into a "sounds" folder next to this file:
+    sounds/about_to_start.mp3   — played ~3 sec before each round begins
+    sounds/round_start.mp3      — played when a round starts
+    sounds/round_warning.mp3    — played when 10 sec remain in a round
+    sounds/round_end.mp3        — played when a round ends
+  If no file is found, a generated beep will play as a fallback.
+-->
+<audio id="snd-about-to-start" src="sounds/about_to_start.mp3" preload="auto"></audio>
+<audio id="snd-round-start"    src="sounds/round_start.mp3"    preload="auto"></audio>
+<audio id="snd-round-warning"  src="sounds/round_warning.mp3"  preload="auto"></audio>
+<audio id="snd-round-end"      src="sounds/round_end.mp3"      preload="auto"></audio>
+
+<script>
+// ═══════════════════════════════════════════════
+//  SOUND SYSTEM
+// ═══════════════════════════════════════════════
+let _audioCtx = null;
+
+function audioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+
+function beep(freq, dur, vol = 0.55, type = 'sine') {
+  try {
+    const ctx = audioCtx();
+    const osc = ctx.createOscillator();
+    const g   = ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch (_) {}
+}
+
+function playSound(id, fallback) {
+  const el = document.getElementById(id);
+  el.currentTime = 0;
+  el.play().catch(() => fallback && fallback());
+}
+
+const SFX = {
+  // Three quick rising beeps — "coming up"
+  aboutToStart: () => playSound('snd-about-to-start', () => {
+    beep(440, 0.12, 0.5);
+    setTimeout(() => beep(523, 0.12, 0.5), 200);
+    setTimeout(() => beep(659, 0.2,  0.6), 400);
+  }),
+  // Strong single hit — "GO"
+  roundStart: () => playSound('snd-round-start', () => {
+    beep(880, 0.55, 0.7, 'square');
+  }),
+  // Two warning beeps — "almost done"
+  roundWarning: () => playSound('snd-round-warning', () => {
+    beep(660, 0.2, 0.5);
+    setTimeout(() => beep(660, 0.2, 0.5), 350);
+  }),
+  // Low double thud — "stop"
+  roundEnd: () => playSound('snd-round-end', () => {
+    beep(330, 0.5, 0.6);
+    setTimeout(() => beep(220, 0.7, 0.65), 400);
+  }),
+};
+
+// ═══════════════════════════════════════════════
+//  SETUP STATE
+// ═══════════════════════════════════════════════
+const vals = { rounds: 5 };
+const limits = { rounds: [1, 99] };
+
+function adj(key, delta) {
+  const [lo, hi] = limits[key];
+  vals[key] = Math.max(lo, Math.min(hi, vals[key] + delta));
+  document.getElementById('val-' + key).textContent = vals[key];
+}
+
+function getTimeSecs(minId, secId) {
+  const m = Math.max(0, parseInt(document.getElementById(minId).value) || 0);
+  const s = Math.max(0, Math.min(59, parseInt(document.getElementById(secId).value) || 0));
+  return Math.max(1, m * 60 + s);
+}
+
+// ═══════════════════════════════════════════════
+//  TIMER STATE MACHINE
+// ═══════════════════════════════════════════════
+// phases: countdown | round | rest | done
+const T = {
+  phase: 'countdown',
+  round: 0,
+  totalRounds: 5,
+  roundSecs: 300,
+  restSecs: 60,
+  totalTime: 10,
+  paused: false,
+  phaseStartTime: 0,  // performance.now() adjusted for pauses
+  pausedAt: 0,        // performance.now() when paused
+  lastFiredSec: -1,   // last elapsed-second that fired sounds
+};
+
+const CIRC = 2 * Math.PI * 48; // ≈ 301.59 — matches r=48 in SVG
+
+let rafId = null;
+
+// ── ENTRY POINTS ──────────────────────────────
+function startSession() {
+  T.totalRounds = vals.rounds;
+  T.roundSecs   = getTimeSecs('round-min', 'round-sec');
+  T.restSecs    = getTimeSecs('rest-min',  'rest-sec');
+  T.paused      = false;
+
+  buildDots(T.totalRounds);
+  showScreen('timer');
+  enterPhase('countdown', 10);
+}
+
+function resetSession() {
+  stopRaf();
+  T.paused = false;
+  document.body.className = '';
+  document.getElementById('btn-pause').textContent = 'Pause';
+  document.getElementById('btn-pause').classList.remove('paused');
+  document.getElementById('btn-pause').disabled = false;
+  showScreen('setup');
+}
+
+// ── PHASE TRANSITIONS ─────────────────────────
+function enterPhase(phase, duration) {
+  stopRaf();
+  T.phase          = phase;
+  T.totalTime      = duration;
+  T.lastFiredSec   = -1;
+  T.phaseStartTime = performance.now();
+  T.pausedAt       = 0;
+
+  document.body.className = 's-' + phase;
+
+  if (phase === 'countdown') {
+    setPhaseBadge('STARTING');
+    setRoundInfo('GET READY');
+    setTimeSub('get ready');
+    updateDots();
+  } else if (phase === 'round') {
+    setPhaseBadge('ROUND');
+    setRoundInfo(`ROUND ${T.round} OF ${T.totalRounds}`);
+    setTimeSub('remaining');
+    updateDots();
+    SFX.roundStart();
+  } else if (phase === 'rest') {
+    setPhaseBadge('REST');
+    setRoundInfo(`NEXT — ROUND ${T.round + 1}`);
+    setTimeSub('rest');
+    updateDots();
+    SFX.roundEnd();
+  } else if (phase === 'done') {
+    setPhaseBadge('COMPLETE');
+    setRoundInfo(`ALL ${T.totalRounds} ROUNDS DONE`);
+    setTimeSub('');
+    updateDots();
+    SFX.roundEnd();
+    updateDisplayAt(0);
+    document.getElementById('btn-pause').disabled = true;
+    return; // no RAF needed
+  }
+
+  updateDisplayAt(duration);
+  startRaf();
+}
+
+// ── RAF ENGINE ────────────────────────────────
+function startRaf() {
+  stopRaf();
+  rafId = requestAnimationFrame(rafLoop);
+}
+
+function stopRaf() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+
+function rafLoop(now) {
+  const elapsed   = (now - T.phaseStartTime) / 1000;       // seconds (float)
+  const remaining = Math.max(0, T.totalTime - elapsed);
+
+  // Fire sounds once per elapsed whole-second crossing
+  const elapsedSec = Math.floor(elapsed);
+  if (elapsedSec > T.lastFiredSec) {
+    T.lastFiredSec = elapsedSec;
+    fireSoundsAt(T.totalTime - elapsedSec);
+  }
+
+  updateDisplayAt(remaining);
+
+  if (remaining <= 0) {
+    advancePhase();
+    return;
+  }
+
+  rafId = requestAnimationFrame(rafLoop);
+}
+
+// Sounds are keyed on how many whole seconds remain
+function fireSoundsAt(remSecs) {
+  if (T.phase === 'countdown' || T.phase === 'rest') {
+    if (remSecs === 5) SFX.aboutToStart();
+  }
+  if (T.phase === 'round') {
+    if (remSecs === 10 && T.totalTime > 15) SFX.roundWarning();
+  }
+}
+
+function advancePhase() {
+  stopRaf();
+
+  if (T.phase === 'countdown') {
+    T.round = 1;
+    enterPhase('round', T.roundSecs);
+
+  } else if (T.phase === 'round') {
+    if (T.round >= T.totalRounds) {
+      enterPhase('done', 0);
+    } else {
+      enterPhase('rest', T.restSecs);
+    }
+
+  } else if (T.phase === 'rest') {
+    T.round++;
+    enterPhase('round', T.roundSecs);
+  }
+}
+
+// ── CONTROLS ──────────────────────────────────
+function togglePause() {
+  if (T.phase === 'done') return;
+  if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume();
+
+  T.paused = !T.paused;
+  const btn = document.getElementById('btn-pause');
+
+  if (T.paused) {
+    T.pausedAt = performance.now();
+    stopRaf();
+    btn.textContent = 'Resume';
+    btn.classList.add('paused');
+    document.body.classList.add('paused');
+  } else {
+    // Shift phaseStartTime forward by how long we were paused
+    T.phaseStartTime += performance.now() - T.pausedAt;
+    T.pausedAt = 0;
+    btn.textContent = 'Pause';
+    btn.classList.remove('paused');
+    document.body.className = 's-' + T.phase;
+    startRaf();
+  }
+}
+
+// ── DISPLAY ───────────────────────────────────
+function fmt(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function updateDisplayAt(remaining) {
+  // Show ceiling so display reads 10, 9, 8… not 9.9, 8.9…
+  const displaySecs = Math.ceil(remaining);
+  document.getElementById('time-big').textContent = fmt(Math.max(0, displaySecs));
+
+  // Progress uses the raw float — this is what makes it smooth
+  const pct = T.totalTime > 0 ? remaining / T.totalTime : 0;
+  document.getElementById('prog-fill').style.width = (pct * 100) + '%';
+  document.getElementById('ring-track').style.strokeDashoffset = CIRC * (1 - pct);
+
+  // Warning colour when ≤ 10 sec left in a round
+  if (T.phase === 'round' && remaining <= 10 && T.totalTime > 10) {
+    document.body.classList.add('s-warning');
+  } else {
+    document.body.classList.remove('s-warning');
+  }
+}
+
+function setPhaseBadge(txt) { document.getElementById('phase-badge').textContent = txt; }
+function setRoundInfo(txt)  { document.getElementById('round-info').textContent  = txt; }
+function setTimeSub(txt)    { document.getElementById('time-sub').textContent    = txt; }
+
+// ── DOTS ──────────────────────────────────────
+function buildDots(n) {
+  const el = document.getElementById('dots');
+  el.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot pending';
+    d.id = 'dot-' + i;
+    el.appendChild(d);
+  }
+}
+
+function updateDots() {
+  for (let i = 1; i <= T.totalRounds; i++) {
+    const d = document.getElementById('dot-' + i);
+    if (!d) continue;
+    d.className = 'dot';
+    if (T.phase === 'done' || i < T.round) {
+      d.classList.add('done');
+    } else if (i === T.round && T.phase === 'round') {
+      d.classList.add('active');
+    } else {
+      d.classList.add('pending');
+    }
+  }
+}
+
+// ── SCREENS ───────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+// Unlock AudioContext on first interaction
+document.querySelector('.btn-start').addEventListener('click', () => {
+  try { audioCtx().resume(); } catch (_) {}
+}, { once: true });
+
+// ── SPACEBAR = PAUSE/RESUME ────────────────────
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space') return;
+  // Only act when the timer screen is active
+  if (!document.getElementById('screen-timer').classList.contains('active')) return;
+  // Don't fire if focus is on a button (prevents double-trigger)
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  e.preventDefault();
+  togglePause();
+});
+</script>
+</body>
+</html>
