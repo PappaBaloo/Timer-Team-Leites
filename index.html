@@ -456,6 +456,21 @@
     </div>
   </div>
 
+  <div class="card">
+    <div class="card-title">Get Ready Timer</div>
+    <div class="time-row">
+      <div class="time-field">
+        <input type="number" id="countdown-min" value="0" min="0" max="99" />
+        <span class="unit">min</span>
+      </div>
+      <span class="time-sep">:</span>
+      <div class="time-field">
+        <input type="number" id="countdown-sec" value="10" min="0" max="59" />
+        <span class="unit">sec</span>
+      </div>
+    </div>
+  </div>
+
   <button class="btn-start" onclick="startSession()">▶ &nbsp; Start</button>
 
 </div>
@@ -602,14 +617,15 @@ let rafId = null;
 
 // ── ENTRY POINTS ──────────────────────────────
 function startSession() {
-  T.totalRounds = vals.rounds;
-  T.roundSecs   = getTimeSecs('round-min', 'round-sec');
-  T.restSecs    = getTimeSecs('rest-min',  'rest-sec');
-  T.paused      = false;
+  T.totalRounds   = vals.rounds;
+  T.roundSecs     = getTimeSecs('round-min', 'round-sec');
+  T.restSecs      = getTimeSecs('rest-min',  'rest-sec');
+  T.countdownSecs = getTimeSecs('countdown-min', 'countdown-sec');
+  T.paused        = false;
 
   buildDots(T.totalRounds);
   showScreen('timer');
-  enterPhase('countdown', 10);
+  enterPhase('countdown', T.countdownSecs);
 }
 
 function resetSession() {
@@ -699,7 +715,7 @@ function rafLoop(now) {
 // Sounds are keyed on how many whole seconds remain
 function fireSoundsAt(remSecs) {
   if (T.phase === 'countdown' || T.phase === 'rest') {
-    if (remSecs === 5) SFX.aboutToStart();
+    if (remSecs === 5 && T.totalTime > 5) SFX.aboutToStart();
   }
   if (T.phase === 'round') {
     if (remSecs === 10 && T.totalTime > 15) SFX.roundWarning();
