@@ -30,7 +30,6 @@
       align-items: center;
     }
 
-    /* ── HEADER ── */
     .header {
       display: flex;
       flex-direction: column;
@@ -59,11 +58,9 @@
       margin-top: 10px;
     }
 
-    /* ── SCREENS ── */
     .screen { display: none; width: 100%; max-width: 680px; padding: 0 28px 48px; }
     .screen.active { display: block; }
 
-    /* ── SETUP ── */
     .card {
       background: var(--gray2);
       border: 1px solid var(--gray3);
@@ -83,7 +80,6 @@
       font-weight: 600;
     }
 
-    /* Rounds stepper */
     .rounds-row {
       display: flex;
       align-items: center;
@@ -141,7 +137,6 @@
       font-family: 'Oswald', sans-serif;
     }
 
-    /* Time inputs */
     .time-row {
       display: flex;
       align-items: center;
@@ -190,7 +185,6 @@
       padding: 0 4px;
     }
 
-    /* Start button */
     .btn-start {
       width: 100%;
       padding: 20px;
@@ -210,7 +204,6 @@
     .btn-start:hover { background: #3a7cc0; }
     .btn-start:active { transform: scale(0.98); }
 
-    /* ── TIMER ── */
     .phase-badge {
       text-align: center;
       font-size: 0.8rem;
@@ -232,7 +225,6 @@
       min-height: 1.6em;
     }
 
-    /* SVG ring timer */
     .ring-wrap {
       position: relative;
       width: 260px;
@@ -278,7 +270,6 @@
       margin-top: 6px;
     }
 
-    /* Linear progress */
     .prog-bar {
       width: 100%;
       height: 6px;
@@ -295,7 +286,6 @@
       transition: background 0.3s;
     }
 
-    /* Round dots */
     .dots {
       display: flex;
       gap: 8px;
@@ -317,7 +307,6 @@
     .dot.active  { background: var(--yellow); border-color: var(--yellow); }
     .dot.pending { background: var(--gray3);  border-color: var(--gray3); }
 
-    /* Controls */
     .controls {
       display: flex;
       gap: 12px;
@@ -364,7 +353,6 @@
 
     .btn-reset:hover { border-color: #666; color: var(--white); }
 
-    /* ── STATE THEMES ── */
     body.s-round  .phase-badge { color: var(--blue); }
     body.s-round  .ring-track  { stroke: var(--blue); }
     body.s-round  .prog-fill   { background: var(--blue); }
@@ -386,7 +374,6 @@
     body.s-done .phase-badge { color: var(--yellow); }
     body.s-done .time-big    { color: var(--yellow); }
 
-    /* Pulse animation when paused */
     @keyframes pulse-ring {
       0%, 100% { opacity: 1; }
       50%       { opacity: 0.4; }
@@ -395,7 +382,6 @@
     body.paused .ring-track { animation: pulse-ring 1.2s ease-in-out infinite; }
     body.paused .time-big   { animation: pulse-ring 1.2s ease-in-out infinite; }
 
-    /* ── RESPONSIVE ── */
     @media (max-width: 380px) {
       .ring-wrap { width: 210px; height: 210px; }
       .time-big  { font-size: 3rem; }
@@ -405,13 +391,11 @@
 
 <body>
 
-<!-- HEADER -->
 <div class="header">
   <img src="og-image.png" alt="Team Leites Logo" />
   <h1>Sparring Timer</h1>
 </div>
 
-<!-- ══ SETUP SCREEN ══ -->
 <div class="screen active" id="screen-setup">
 
   <div class="card">
@@ -475,7 +459,6 @@
 
 </div>
 
-<!-- ══ TIMER SCREEN ══ -->
 <div class="screen" id="screen-timer">
 
   <div class="phase-badge" id="phase-badge">STARTING</div>
@@ -508,24 +491,12 @@
 
 </div>
 
-<!-- ══ AUDIO ELEMENTS ══ -->
-<!--
-  Drop your mp3 files into a "sounds" folder next to this file:
-    sounds/about_to_start.mp3   — played ~3 sec before each round begins
-    sounds/round_start.mp3      — played when a round starts
-    sounds/round_warning.mp3    — played when 10 sec remain in a round
-    sounds/round_end.mp3        — played when a round ends
-  If no file is found, a generated beep will play as a fallback.
--->
 <audio id="snd-about-to-start" src="sounds/about_to_start.mp3" preload="auto"></audio>
 <audio id="snd-round-start"    src="sounds/round_start.mp3"    preload="auto"></audio>
 <audio id="snd-round-warning"  src="sounds/round_warning.mp3"  preload="auto"></audio>
 <audio id="snd-round-end"      src="sounds/round_end.mp3"      preload="auto"></audio>
 
 <script>
-// ═══════════════════════════════════════════════
-//  SOUND SYSTEM
-// ═══════════════════════════════════════════════
 let _audioCtx = null;
 
 function audioCtx() {
@@ -554,31 +525,24 @@ function playSound(id, fallback) {
 }
 
 const SFX = {
-  // Three quick rising beeps — "coming up"
   aboutToStart: () => playSound('snd-about-to-start', () => {
     beep(440, 0.12, 0.5);
     setTimeout(() => beep(523, 0.12, 0.5), 200);
     setTimeout(() => beep(659, 0.2,  0.6), 400);
   }),
-  // Strong single hit — "GO"
   roundStart: () => playSound('snd-round-start', () => {
     beep(880, 0.55, 0.7, 'square');
   }),
-  // Two warning beeps — "almost done"
   roundWarning: () => playSound('snd-round-warning', () => {
     beep(660, 0.2, 0.5);
     setTimeout(() => beep(660, 0.2, 0.5), 350);
   }),
-  // Low double thud — "stop"
   roundEnd: () => playSound('snd-round-end', () => {
     beep(330, 0.5, 0.6);
     setTimeout(() => beep(220, 0.7, 0.65), 400);
   }),
 };
 
-// ═══════════════════════════════════════════════
-//  SETUP STATE
-// ═══════════════════════════════════════════════
 const vals = { rounds: 5 };
 const limits = { rounds: [1, 99] };
 
@@ -594,10 +558,6 @@ function getTimeSecs(minId, secId) {
   return Math.max(1, m * 60 + s);
 }
 
-// ═══════════════════════════════════════════════
-//  TIMER STATE MACHINE
-// ═══════════════════════════════════════════════
-// phases: countdown | round | rest | done
 const T = {
   phase: 'countdown',
   round: 0,
@@ -606,16 +566,15 @@ const T = {
   restSecs: 60,
   totalTime: 10,
   paused: false,
-  phaseStartTime: 0,  // performance.now() adjusted for pauses
-  pausedAt: 0,        // performance.now() when paused
-  lastFiredSec: -1,   // last elapsed-second that fired sounds
+  phaseStartTime: 0,
+  pausedAt: 0,
+  lastFiredSec: -1,
 };
 
-const CIRC = 2 * Math.PI * 48; // ≈ 301.59 — matches r=48 in SVG
+const CIRC = 2 * Math.PI * 48;
 
 let rafId = null;
 
-// ── ENTRY POINTS ──────────────────────────────
 function startSession() {
   T.totalRounds   = vals.rounds;
   T.roundSecs     = getTimeSecs('round-min', 'round-sec');
@@ -638,7 +597,6 @@ function resetSession() {
   showScreen('setup');
 }
 
-// ── PHASE TRANSITIONS ─────────────────────────
 function enterPhase(phase, duration) {
   stopRaf();
   T.phase          = phase;
@@ -674,14 +632,13 @@ function enterPhase(phase, duration) {
     SFX.roundEnd();
     updateDisplayAt(0);
     document.getElementById('btn-pause').disabled = true;
-    return; // no RAF needed
+    return;
   }
 
   updateDisplayAt(duration);
   startRaf();
 }
 
-// ── RAF ENGINE ────────────────────────────────
 function startRaf() {
   stopRaf();
   rafId = requestAnimationFrame(rafLoop);
@@ -692,10 +649,9 @@ function stopRaf() {
 }
 
 function rafLoop(now) {
-  const elapsed   = (now - T.phaseStartTime) / 1000;       // seconds (float)
+  const elapsed   = (now - T.phaseStartTime) / 1000;
   const remaining = Math.max(0, T.totalTime - elapsed);
 
-  // Fire sounds once per elapsed whole-second crossing
   const elapsedSec = Math.floor(elapsed);
   if (elapsedSec > T.lastFiredSec) {
     T.lastFiredSec = elapsedSec;
@@ -712,7 +668,6 @@ function rafLoop(now) {
   rafId = requestAnimationFrame(rafLoop);
 }
 
-// Sounds are keyed on how many whole seconds remain
 function fireSoundsAt(remSecs) {
   if (T.phase === 'countdown' || T.phase === 'rest') {
     if (remSecs === 5 && T.totalTime > 5) SFX.aboutToStart();
@@ -728,21 +683,18 @@ function advancePhase() {
   if (T.phase === 'countdown') {
     T.round = 1;
     enterPhase('round', T.roundSecs);
-
   } else if (T.phase === 'round') {
     if (T.round >= T.totalRounds) {
       enterPhase('done', 0);
     } else {
       enterPhase('rest', T.restSecs);
     }
-
   } else if (T.phase === 'rest') {
     T.round++;
     enterPhase('round', T.roundSecs);
   }
 }
 
-// ── CONTROLS ──────────────────────────────────
 function togglePause() {
   if (T.phase === 'done') return;
   if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume();
@@ -757,7 +709,6 @@ function togglePause() {
     btn.classList.add('paused');
     document.body.classList.add('paused');
   } else {
-    // Shift phaseStartTime forward by how long we were paused
     T.phaseStartTime += performance.now() - T.pausedAt;
     T.pausedAt = 0;
     btn.textContent = 'Pause';
@@ -767,7 +718,6 @@ function togglePause() {
   }
 }
 
-// ── DISPLAY ───────────────────────────────────
 function fmt(secs) {
   const m = Math.floor(secs / 60);
   const s = secs % 60;
@@ -775,16 +725,13 @@ function fmt(secs) {
 }
 
 function updateDisplayAt(remaining) {
-  // Show ceiling so display reads 10, 9, 8… not 9.9, 8.9…
   const displaySecs = Math.ceil(remaining);
   document.getElementById('time-big').textContent = fmt(Math.max(0, displaySecs));
 
-  // Progress uses the raw float — this is what makes it smooth
   const pct = T.totalTime > 0 ? remaining / T.totalTime : 0;
   document.getElementById('prog-fill').style.width = (pct * 100) + '%';
   document.getElementById('ring-track').style.strokeDashoffset = CIRC * (1 - pct);
 
-  // Warning colour when ≤ 10 sec left in a round
   if (T.phase === 'round' && remaining <= 10 && T.totalTime > 10) {
     document.body.classList.add('s-warning');
   } else {
@@ -796,7 +743,6 @@ function setPhaseBadge(txt) { document.getElementById('phase-badge').textContent
 function setRoundInfo(txt)  { document.getElementById('round-info').textContent  = txt; }
 function setTimeSub(txt)    { document.getElementById('time-sub').textContent    = txt; }
 
-// ── DOTS ──────────────────────────────────────
 function buildDots(n) {
   const el = document.getElementById('dots');
   el.innerHTML = '';
@@ -823,23 +769,18 @@ function updateDots() {
   }
 }
 
-// ── SCREENS ───────────────────────────────────
 function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + name).classList.add('active');
 }
 
-// Unlock AudioContext on first interaction
 document.querySelector('.btn-start').addEventListener('click', () => {
   try { audioCtx().resume(); } catch (_) {}
 }, { once: true });
 
-// ── SPACEBAR = PAUSE/RESUME ────────────────────
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space') return;
-  // Only act when the timer screen is active
   if (!document.getElementById('screen-timer').classList.contains('active')) return;
-  // Don't fire if focus is on a button (prevents double-trigger)
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
   e.preventDefault();
   togglePause();
